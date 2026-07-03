@@ -25,12 +25,9 @@
     prjoxide = pkgs.callPackage ./prjoxide/prjoxide.nix {};
   in
   {
-    packages.${system}.default = prjoxide;
-    # packages.${system}.default = pkgs.callPackage ./package.nix {
-    #     prjoxide = prjoxide;
-    #     architectures = [
-    #       "nexus"
-    #     ];
-    #   };
+    packages.${system}.default = pkgs.callPackage ./package.nix {
+        prjoxide = prjoxide;
+        architectures = [ "ice40" "ecp5" "nexus" "generic" "gowin" "ng-ultra" "gatemate" "example" ];
+      };
   };
 }

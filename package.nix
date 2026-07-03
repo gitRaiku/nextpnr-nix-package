@@ -15,20 +15,22 @@
   enableGui ? false,
   wrapQtAppsHook ? null,
   qtbase ? null,
-  architectures ? ["generic"]
-#    ["ice40"
-#     "ecp5"
-#     "nexus"
-#     "mistral"
-#     "generic"
-#
-## The following are under the himbaechel architecture
-## xilinx excluded due to needing vivado https://github.com/f4pga/prjxray?tab=readme-ov-file#step-1
-#     "gowin"
-#     "ng-ultra"
-#     "gatemate"
-#     "example"
-#     ],
+
+# Notes:
+# The mistral architecture is excluded as it no longer compiles with the most recent nextpnr
+# The xilinx uarchitecture is packaged separately due to needing vivado see: nextpnr-xilinx
+  architectures ? [
+    "ice40"
+    "ecp5"
+    "nexus"
+    "generic"
+
+# The following are under the himbaechel architecture
+    "gowin"
+    "ng-ultra"
+    "gatemate"
+    "example"
+  ],
 }:
 
 let
@@ -51,6 +53,14 @@ let
     hash = "sha256-vlwb/lWVUUdI95GPE887jque7WmNWtBSxSIRcK6k7cU=";
   };
 
+  uArches = ["gowin" "ng-ultra" "gatemate" "example"];
+  selectedUArches = lib.intersectLists uArches architectures;
+
+  majorArches = ["ice40" "ecp5" "nexus" "generic" "himbaechel"];
+  selectedArches = lib.intersectLists majorArches (architectures ++ lib.optional (selectedUArches != []) "himbaechel");
+
+  hasArch = arch: output: lib.optionals (lib.elem arch selectedArches) output;
+  hasUArch = arch: output: lib.optionals (lib.elem arch selectedUArches) output;
 in
 
 stdenv.mkDerivation (finalAttrs: {
@@ -73,31 +83,30 @@ stdenv.mkDerivation (finalAttrs: {
 #    hash = "sha256-goHHEvkBw+9s3RHGfQtRaueXRBnoI14TmfGmb+1WPAY=";
 #  };
 
+  checkValidArch = if selectedArches == [] then 
+      lib.throw ''
+        No valid architecture selected! Please enable at least one of the following
+          [ ice40 ecp5 nexus generic gowin ng-ultra gatemate example ]
+      ''
+    else 
+      "";
+
   nativeBuildInputs = [
     cmake
     python3
   ]
-  ++ lib.optionals enableGui [
-    wrapQtAppsHook
-  ];
+  ++ lib.optionals enableGui [ wrapQtAppsHook ];
 
   buildInputs = [
     boostPython
     eigen
     python3Packages.apycula
   ]
-  ++ lib.optionals enableGui [
-    qtbase
-  ]
-  ++ lib.optionals stdenv.cc.isClang [
-    llvmPackages.openmp
-  ];
-
-  himbaechelArches = ["gowin" "ng-ultra" "gatemate" "example"];
-  selectedHimbaechelArches = lib.intersectLists finalAttrs.himbaechelArches architectures;
-
-  majorArches = ["ice40" "ecp5" "nexus" "mistral" "generic" "himbaechel"];
-  selectedArches = lib.intersectLists finalAttrs.majorArches (architectures ++ lib.optional (finalAttrs.selectedHimbaechelArches != []) "himbaechel");
+  ++ lib.optionals enableGui [ qtbase ]
+  ++ lib.optionals stdenv.cc.isClang [ llvmPackages.openmp ]
+  ++ hasArch "ice40" [ icestorm ]
+  ++ hasArch "ecp5"  [ trellis  ] 
+  ++ hasArch "nexus" [ prjoxide ];
 
   cmakeFlags = [
     # TODO: ADD AGAIN ===========================================================
@@ -105,7 +114,7 @@ stdenv.mkDerivation (finalAttrs: {
     # TODO: ADD AGAIN ===========================================================
     # (lib.cmakeFeature "CURRENT_GIT_VERSION" finalAttrs.src.tag)
     (lib.cmakeFeature "CURRENT_GIT_VERSION" "nextpnr-0.10")
-    (lib.cmakeFeature "ARCH" (lib.strings.concatStringsSep ";" finalAttrs.selectedArches))
+    (lib.cmakeFeature "ARCH" (lib.strings.concatStringsSep ";" selectedArches))
     # TODO: ADD AGAIN ===========================================================
     # TODO: ADD AGAIN ===========================================================
     # TODO: ADD AGAIN ===========================================================
@@ -115,39 +124,35 @@ stdenv.mkDerivation (finalAttrs: {
 
     (lib.cmakeBool "BUILD_GUI" enableGui)
   ]
-  ++ lib.optionals (builtins.elem "ice40" finalAttrs.selectedArches) [
+  ++ hasArch "ice40" [
     (lib.cmakeFeature "ICESTORM_INSTALL_PREFIX" icestorm.outPath)
   ]
-  ++ lib.optionals (builtins.elem "ecp5" finalAttrs.selectedArches) [
+  ++ hasArch "ecp5" [
     (lib.cmakeFeature "TRELLIS_INSTALL_PREFIX" trellis.outPath)
     (lib.cmakeFeature "TRELLIS_LIBDIR" "${lib.getLib trellis}/lib/trellis")
   ]
-  ++ lib.optionals (builtins.elem "nexus" finalAttrs.selectedArches) [
+  ++ hasArch "nexus" [
     (lib.cmakeFeature "OXIDE_INSTALL_PREFIX" prjoxide.outPath)
   ]
-  ++ lib.optionals (builtins.elem "himbaechel" finalAttrs.selectedArches) [
-    (lib.cmakeFeature "HIMBAECHEL_UARCH" (lib.strings.concatStringsSep ";" finalAttrs.selectedArches))
+  ++ hasArch "himbaechel" [
+    (lib.cmakeFeature "HIMBAECHEL_UARCH" (lib.strings.concatStringsSep ";" selectedUArches))
   ]
-  ++ lib.optionals (builtins.elem "gowin" finalAttrs.selectedHimbaechelArches) [
+  ++ hasUArch "gowin" [
     (lib.cmakeFeature "HIMBAECHEL_GOWIN_DEVICES" "all")
   ]
-  ++ lib.optionals (builtins.elem "ng-ultra" finalAttrs.selectedHimbaechelArches) [
+  ++ hasUArch "ng-ultra" [
     (lib.cmakeFeature "HIMBAECHEL_PRJBEYOND_DB" prjbeyond_src.outPath)
   ]
-  ++ lib.optionals (builtins.elem "gatemate" finalAttrs.selectedHimbaechelArches) [
+  ++ hasUArch "gatemate" [
     (lib.cmakeFeature "HIMBAECHEL_PEPPERCORN_PATH" prjpeppercorn_src.outPath)
   ];
 
   doCheck = true;
 
-  # TODO: ADD AGAIN ===========================================================
-  # TODO: ADD AGAIN ===========================================================
-  # TODO: ADD AGAIN ===========================================================
   postFixup = lib.optionalString enableGui ''
-    wrapQtApp $out/bin/nextpnr-generic
-    wrapQtApp $out/bin/nextpnr-ice40
-    wrapQtApp $out/bin/nextpnr-ecp5
-    wrapQtApp $out/bin/nextpnr-himbaechel
+    for binary in $out/bin/*; do
+      wrapQtApp $binary
+    done
   '';
 
   strictDeps = true;
@@ -155,9 +160,6 @@ stdenv.mkDerivation (finalAttrs: {
   meta = {
     description = "Place and route tool for FPGAs";
     homepage = "https://github.com/yosyshq/nextpnr";
-    # TODO: ADD AGAIN ===========================================================
-    # TODO: ADD AGAIN ===========================================================
-    # TODO: ADD AGAIN ===========================================================
     # changelog = "https://github.com/YosysHQ/nextpnr/releases/tag/${finalAttrs.src.tag}";
     license = lib.licenses.isc;
     platforms = lib.platforms.all;
