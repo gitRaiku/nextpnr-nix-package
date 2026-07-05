@@ -43,6 +43,7 @@ rustPlatform.buildRustPackage(finalAttrs: {
     '';
     homepage = "https://github.com/gatecat/prjoxide";
     license = lib.licenses.isc;
+    mainProgram = "prjoxide";
     maintainers = with lib.maintainers; [ gitRaiku ];
     platforms = lib.platforms.all;
   };

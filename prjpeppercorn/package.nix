@@ -40,6 +40,7 @@ stdenv.mkDerivation (finalAttrs: {
     '';
     homepage = "https://github.com/YosysHQ/prjpeppercorn";
     license = lib.licenses.isc;
+    mainProgram = "gmpack";
     maintainers = with lib.maintainers; [ gitRaiku ];
     platforms = lib.platforms.all;
   };
