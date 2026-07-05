@@ -22,12 +22,17 @@
       inherit system;
     };
 
-    prjoxide = pkgs.callPackage ./prjoxide/prjoxide.nix {};
+    prjoxide = pkgs.callPackage ./prjoxide/package.nix {};
+    prjpeppercorn = pkgs.callPackage ./prjpeppercorn/package.nix {};
   in
   {
+    packages.${system}.default = prjpeppercorn;
+    /*
     packages.${system}.default = pkgs.callPackage ./package.nix {
         prjoxide = prjoxide;
-        architectures = [ "ice40" "ecp5" "nexus" "generic" "gowin" "ng-ultra" "gatemate" "example" ];
+        # architectures = [ "ice40" "ecp5" "nexus" "generic" "gowin" "ng-ultra" "gatemate" "example" ];
+        architectures = [ "gatemate" ];
       };
+      */
   };
 }

@@ -103,9 +103,11 @@ stdenv.mkDerivation (finalAttrs: {
     python3Packages.apycula
   ]
   ++ lib.optionals enableGui [ qtbase ]
-  ++ lib.optionals stdenv.cc.isClang [ llvmPackages.openmp ]
+  ++ lib.optionals stdenv.cc.isClang [ llvmPackages.openmp ];
+
+  downstreamBuildInputs = []
   ++ hasArch "ice40" [ icestorm ]
-  ++ hasArch "ecp5"  [ trellis  ] 
+  ++ hasArch "ecp5"  [ trellis ]
   ++ hasArch "nexus" [ prjoxide ];
 
   cmakeFlags = [
@@ -163,6 +165,6 @@ stdenv.mkDerivation (finalAttrs: {
     # changelog = "https://github.com/YosysHQ/nextpnr/releases/tag/${finalAttrs.src.tag}";
     license = lib.licenses.isc;
     platforms = lib.platforms.all;
-    maintainers = with lib.maintainers; [ thoughtpolice ];
+    maintainers = with lib.maintainers; [ thoughtpolice gitRaiku ];
   };
 })

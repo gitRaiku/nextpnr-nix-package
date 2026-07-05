@@ -19,9 +19,7 @@ rustPlatform.buildRustPackage(finalAttrs: {
 
   sourceRoot = "${finalAttrs.src.name}/libprjoxide";
 
-  cargoPatches = [ 
-    ./fix-cargo-lock.patch 
-  ];
+  cargoPatches = [ ./fix-cargo-lock.patch ];
 
   cargoHash = "sha256-dS4oJSpdORuXUhgKi3XTvkhqCIODPv1APxNUMqrG3GA=";
 
@@ -29,13 +27,9 @@ rustPlatform.buildRustPackage(finalAttrs: {
   # Being able to find python symbols. This fixes it
   RUSTFLAGS="-l python${python3.pythonVersion}";
 
-  nativeBuildInputs = [
-    python3
-  ];
+  nativeBuildInputs = [ python3 ];
 
-  buildInputs = [
-    python3
-  ];
+  buildInputs = [ python3 ];
 
   meta = {
     description = "Documentation and tools for Lattice 28nm FPGA parts";
@@ -45,9 +39,7 @@ rustPlatform.buildRustPackage(finalAttrs: {
     '';
     homepage = "https://github.com/gatecat/prjoxide";
     license = lib.licenses.isc;
-    maintainers = with lib.maintainers; [
-      gitRaiku
-    ];
+    maintainers = with lib.maintainers; [ gitRaiku ];
     platforms = lib.platforms.all;
   };
 })
