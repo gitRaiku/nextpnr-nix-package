@@ -31,6 +31,10 @@ rustPlatform.buildRustPackage(finalAttrs: {
 
   buildInputs = [ python3 ];
 
+  doCheck = true;
+
+  strictDeps = true;
+
   meta = {
     description = "Documentation and tools for Lattice 28nm FPGA parts";
     longDescription = ''

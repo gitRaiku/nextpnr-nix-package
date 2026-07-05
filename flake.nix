@@ -26,13 +26,11 @@
     prjpeppercorn = pkgs.callPackage ./prjpeppercorn/package.nix {};
   in
   {
-    packages.${system}.default = prjpeppercorn;
-    /*
     packages.${system}.default = pkgs.callPackage ./package.nix {
         prjoxide = prjoxide;
+        prjpeppercorn = prjpeppercorn;
         # architectures = [ "ice40" "ecp5" "nexus" "generic" "gowin" "ng-ultra" "gatemate" "example" ];
         architectures = [ "gatemate" ];
       };
-      */
   };
 }

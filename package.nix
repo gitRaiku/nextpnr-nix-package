@@ -105,11 +105,6 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optionals enableGui [ qtbase ]
   ++ lib.optionals stdenv.cc.isClang [ llvmPackages.openmp ];
 
-  downstreamBuildInputs = []
-  ++ hasArch "ice40" [ icestorm ]
-  ++ hasArch "ecp5"  [ trellis ]
-  ++ hasArch "nexus" [ prjoxide ];
-
   cmakeFlags = [
     # TODO: ADD AGAIN ===========================================================
     # TODO: ADD AGAIN ===========================================================
@@ -117,8 +112,6 @@ stdenv.mkDerivation (finalAttrs: {
     # (lib.cmakeFeature "CURRENT_GIT_VERSION" finalAttrs.src.tag)
     (lib.cmakeFeature "CURRENT_GIT_VERSION" "nextpnr-0.10")
     (lib.cmakeFeature "ARCH" (lib.strings.concatStringsSep ";" selectedArches))
-    # TODO: ADD AGAIN ===========================================================
-    # TODO: ADD AGAIN ===========================================================
     # TODO: ADD AGAIN ===========================================================
     # (lib.cmakeBool "BUILD_TESTS" true)
     (lib.cmakeBool "BUILD_TESTS" false)

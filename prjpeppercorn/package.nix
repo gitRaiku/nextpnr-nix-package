@@ -1,6 +1,9 @@
 {
   lib,
   fetchFromGitHub,
+  stdenv,
+  boost,
+  pkg-config,
   cmake
 }:
 
@@ -18,7 +21,16 @@ stdenv.mkDerivation (finalAttrs: {
   sourceRoot = "${finalAttrs.src.name}/libgm";
 
   nativeBuildInputs = [ cmake ];
-  buildInputs = [];
+
+  buildInputs = [ boost ];
+
+  cmakeFlags = [
+    (lib.cmakeBool "STATIC_BUILD" false)
+  ];
+
+  doCheck = true;
+
+  strictDeps = true;
 
   meta = {
     description = "Documentation and tools for Gatemate FPGA parts";
@@ -31,5 +43,4 @@ stdenv.mkDerivation (finalAttrs: {
     maintainers = with lib.maintainers; [ gitRaiku ];
     platforms = lib.platforms.all;
   };
-
 })
