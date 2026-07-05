@@ -106,13 +106,11 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optionals stdenv.cc.isClang [ llvmPackages.openmp ];
 
   cmakeFlags = [
-    # TODO: ADD AGAIN ===========================================================
-    # TODO: ADD AGAIN ===========================================================
-    # TODO: ADD AGAIN ===========================================================
+    # TODO: ADD AGAIN
     # (lib.cmakeFeature "CURRENT_GIT_VERSION" finalAttrs.src.tag)
     (lib.cmakeFeature "CURRENT_GIT_VERSION" "nextpnr-0.10")
     (lib.cmakeFeature "ARCH" (lib.strings.concatStringsSep ";" selectedArches))
-    # TODO: ADD AGAIN ===========================================================
+    # TODO: ADD AGAIN
     # (lib.cmakeBool "BUILD_TESTS" true)
     (lib.cmakeBool "BUILD_TESTS" false)
     (lib.cmakeBool "USE_OPENMP" true)
@@ -156,7 +154,6 @@ stdenv.mkDerivation (finalAttrs: {
     description = "Place and route tool for FPGAs";
     homepage = "https://github.com/yosyshq/nextpnr";
     # changelog = "https://github.com/YosysHQ/nextpnr/releases/tag/${finalAttrs.src.tag}";
-    mainProgram = "nextpnr";
     license = lib.licenses.isc;
     platforms = lib.platforms.all;
     maintainers = with lib.maintainers; [ thoughtpolice gitRaiku ];
