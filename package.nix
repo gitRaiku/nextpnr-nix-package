@@ -142,13 +142,13 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeFeature "HIMBAECHEL_PEPPERCORN_PATH" prjpeppercorn_src.outPath)
   ];
 
-  doCheck = true;
-
   postFixup = lib.optionalString enableGui ''
     for binary in $out/bin/*; do
       wrapQtApp $binary
     done
   '';
+
+  doCheck = true;
 
   strictDeps = true;
 
