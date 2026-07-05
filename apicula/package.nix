@@ -13,12 +13,16 @@ python3Packages.buildPythonApplication (finalAttrs: {
     owner = "YosysHQ";
     repo = "apicula";
     tag = finalAttrs.version;
-    hash = "sha256-DZ/HffM53ujjpucIq9UEIIzkIeF/WxXCnC1tB++LD9c=";
+    hash = "sha256-yxU9QzOaJnrrusOPYEU5mBLFQ1ff7+v1r2bkwRPdGxE=";
   };
 
   build-system = with python3Packages; [ setuptools ];
 
   dependencies = with python3Packages; [
+    setuptools-scm
+    msgspec
+    numpy
+    fastcrc
   ];
 
   doCheck = true;
